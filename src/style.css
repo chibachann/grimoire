@@ -1,0 +1,180 @@
+/* ============================================================
+   GEHENNA CODEX — Gothic Horror Design System
+   Bloodborne aesthetic: decay, candlelight, ancient dread
+   ============================================================ */
+
+/* ── Variables ───────────────────────────────────────────── */
+:root {
+  --void:       #0d0608;
+  --deep:       #130a10;
+
+  --blood:      #8b1a1a;
+  --blood-bright: #c0392b;
+  --blood-dim:  rgba(139,26,26,0.3);
+
+  --gold:       #c9a84c;
+  --gold-dim:   rgba(201,168,76,0.25);
+  --gold-faint: rgba(201,168,76,0.07);
+
+  --moon:       #d4cfc8;
+  --parchment:  #e8dcc8;
+  --parchment-dim: rgba(232,220,200,0.5);
+
+  --insight:    #5c1a6e;
+  --insight-dim: rgba(92,26,110,0.35);
+
+  --glow-gold:  0 0 10px rgba(201,168,76,0.5), 0 0 30px rgba(201,168,76,0.2);
+  --glow-blood: 0 0 10px rgba(139,26,26,0.6), 0 0 30px rgba(139,26,26,0.25);
+  --glow-moon:  0 0 8px rgba(212,207,200,0.4), 0 0 24px rgba(212,207,200,0.15);
+
+  --font-display: 'Cinzel Decorative', serif;
+  --font-black:   'UnifrakturMaguntia', cursive;
+  --font-body:    'EB Garamond', serif;
+}
+
+/* ── Reset ───────────────────────────────────────────────── */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html { scroll-behavior: smooth; }
+
+body {
+  background: var(--void);
+  color: var(--parchment);
+  font-family: var(--font-body);
+  font-size: 16px;
+  line-height: 1.9;
+  overflow-x: hidden;
+  min-height: 100vh;
+}
+
+/* ── Fog canvas ──────────────────────────────────────────── */
+#fog-canvas {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  opacity: .55;
+}
+
+/* ── Vignette ────────────────────────────────────────────── */
+.vignette {
+  position: fixed;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  background: radial-gradient(
+    ellipse at center,
+    transparent 40%,
+    rgba(13,6,8,0.6) 75%,
+    rgba(13,6,8,0.92) 100%
+  );
+  animation: vignettePulse 6s ease-in-out infinite;
+}
+@keyframes vignettePulse {
+  0%,100% { opacity: 1; }
+  50%      { opacity: .75; }
+}
+
+/* ── Stone texture overlay ───────────────────────────────── */
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.75' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='200' height='200' filter='url(%23n)' opacity='0.04'/%3E%3C/svg%3E");
+  opacity: .5;
+}
+
+/* ── App ─────────────────────────────────────────────────── */
+#app {
+  position: relative;
+  z-index: 2;
+  max-width: 900px;
+  margin: 0 auto;
+  padding: 6rem 2rem 8rem;
+  text-align: center;
+}
+
+/* ── Opening label ───────────────────────────────────────── */
+.opening-label {
+  font-family: var(--font-body);
+  font-size: .75rem;
+  letter-spacing: .35em;
+  color: var(--gold);
+  text-shadow: var(--glow-gold);
+  opacity: .7;
+  margin-bottom: 1.5rem;
+}
+
+/* ── Title ───────────────────────────────────────────────── */
+.title {
+  font-family: var(--font-display);
+  font-size: clamp(3.5rem, 10vw, 7rem);
+  font-weight: 900;
+  letter-spacing: .12em;
+  color: var(--parchment);
+  text-shadow: var(--glow-gold);
+  margin-bottom: 2rem;
+  display: inline-block;
+}
+
+/* ── Blood glitch ────────────────────────────────────────── */
+.glitch-blood { position: relative; }
+.glitch-blood::before,
+.glitch-blood::after {
+  content: attr(data-text);
+  position: absolute;
+  inset: 0;
+  font: inherit;
+  letter-spacing: inherit;
+}
+.glitch-blood::before {
+  color: var(--blood);
+  clip-path: polygon(0 0, 100% 0, 100% 40%, 0 40%);
+  text-shadow: -3px 0 var(--blood);
+  animation: bloodGlitchTop 7s infinite;
+}
+.glitch-blood::after {
+  color: var(--insight);
+  clip-path: polygon(0 60%, 100% 60%, 100% 100%, 0 100%);
+  text-shadow: 3px 0 var(--insight);
+  animation: bloodGlitchBot 7s infinite 1s;
+}
+
+@keyframes bloodGlitchTop {
+  0%,92%,100% { transform: none; opacity: 1; }
+  93% { transform: translateX(-5px) skewX(3deg); opacity: .7; }
+  94% { transform: translateX(5px); opacity: .9; }
+  95% { transform: none; opacity: 1; }
+  97% { transform: translateX(3px) skewX(-2deg); opacity: .8; }
+  98% { transform: none; }
+}
+@keyframes bloodGlitchBot {
+  0%,90%,100% { transform: none; opacity: 1; }
+  91% { transform: translateX(5px) skewX(-3deg); opacity: .7; }
+  92% { transform: translateX(-5px); opacity: .9; }
+  93% { transform: none; opacity: 1; }
+  95% { transform: translateX(-3px) skewX(2deg); opacity: .8; }
+  96% { transform: none; }
+}
+
+/* ── Subtitle ────────────────────────────────────────────── */
+.subtitle {
+  font-family: var(--font-body);
+  font-style: italic;
+  font-size: 1.1rem;
+  color: var(--parchment-dim);
+  letter-spacing: .06em;
+  min-height: 1.9em;
+}
+
+/* ── Quill cursor ────────────────────────────────────────── */
+.cursor-quill {
+  color: var(--gold);
+  text-shadow: var(--glow-gold);
+  animation: quillBlink 1.2s ease-in-out infinite;
+}
+@keyframes quillBlink {
+  0%,100% { opacity: 1; }
+  50%      { opacity: 0; }
+}
