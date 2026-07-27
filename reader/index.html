@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="ja">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>FOREIGN TONGUE — 異国の舌 | GEHENNA CODEX</title>
+    <meta name="description" content="The Register の記事を英文と日本語訳で読み解く、英語学習のための異端の読書装置。" />
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel+Decorative:wght@400;700;900&family=UnifrakturMaguntia&family=EB+Garamond:ital,wght@0,400;0,500;0,600;1,400&family=Noto+Serif+JP:wght@400;500&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/src/reader/reader.css" />
+  </head>
+  <body class="ft">
+    <div class="vignette" aria-hidden="true"></div>
+
+    <header class="ft-head">
+      <div class="ft-head-left">
+        <a class="ft-back" href="/" title="書庫へ戻る">✦</a>
+        <div class="ft-brand">
+          <h1>FOREIGN TONGUE</h1>
+          <p class="ft-brand-ja">異国の舌 — 未解読の報せ</p>
+        </div>
+      </div>
+
+      <nav class="ft-head-right">
+        <label class="ft-field">
+          <span class="ft-field-label">章</span>
+          <select id="section-select" aria-label="章を選ぶ"></select>
+        </label>
+        <button id="vocab-open" class="ft-btn" type="button">
+          語彙帳 <span id="vocab-count" class="ft-badge">0</span>
+        </button>
+        <span id="oracle-state" class="ft-oracle" title="解読機構の状態">◌ 接続確認中</span>
+      </nav>
+    </header>
+
+    <main id="stage" class="ft-stage">
+      <section id="shelf" class="ft-shelf" aria-label="記事一覧">
+        <div class="ft-shelf-head">
+          <h2 id="shelf-title">書架</h2>
+          <p id="shelf-note" class="ft-muted">The Register より取得中…</p>
+        </div>
+        <ol id="shelf-list" class="ft-list"></ol>
+      </section>
+
+      <article id="article" class="ft-article" hidden aria-label="記事本文"></article>
+    </main>
+
+    <!-- 語彙帳 -->
+    <aside id="vocab-panel" class="ft-panel" hidden aria-label="語彙帳">
+      <div class="ft-panel-head">
+        <h2>語彙帳</h2>
+        <div class="ft-panel-actions">
+          <button id="vocab-review" class="ft-btn ft-btn-sm" type="button">復習</button>
+          <button id="vocab-export" class="ft-btn ft-btn-sm" type="button">書き出し</button>
+          <button id="vocab-close" class="ft-btn ft-btn-sm" type="button">閉じる</button>
+        </div>
+      </div>
+      <div id="vocab-body" class="ft-panel-body"></div>
+    </aside>
+
+    <!-- 語釈カード -->
+    <div id="lexicon" class="ft-lexicon" hidden role="dialog" aria-label="語釈"></div>
+
+    <!-- 復習（フラッシュカード） -->
+    <div id="review" class="ft-review" hidden role="dialog" aria-label="復習"></div>
+
+    <div id="toast" class="ft-toast" hidden role="status"></div>
+
+    <script type="module" src="/src/reader/main.js"></script>
+  </body>
+</html>

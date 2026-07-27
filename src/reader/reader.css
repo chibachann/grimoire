@@ -1,0 +1,805 @@
+/* ============================================================
+   FOREIGN TONGUE — 異国の舌
+   ------------------------------------------------------------
+   設計判断:
+     GEHENNA CODEX の意匠は「外周」に置く。蝋燭・唐草・アーチは
+     枠と見出しに宿し、本文面は落ち着いた読書面のまま保つ。
+     これは学習装置であり、可読性が世界観に優先する場面がある。
+     ただし冷たくはしない — 揺らぎは常に暖色、動きは常に遅い。
+   ============================================================ */
+
+:root {
+  --void:          #0d0608;
+  --deep:          #130a10;
+  --deeper:        #0a0508;
+
+  --blood:         #8b1a1a;
+  --blood-bright:  #c0392b;
+  --blood-dim:     rgba(139, 26, 26, 0.3);
+
+  --gold:          #c9a84c;
+  --gold-dim:      rgba(201, 168, 76, 0.25);
+  --gold-faint:    rgba(201, 168, 76, 0.07);
+
+  --parchment:     #e8dcc8;
+  --parchment-dim: rgba(232, 220, 200, 0.55);
+  --parchment-low: rgba(232, 220, 200, 0.32);
+
+  --insight:       #5c1a6e;
+  --insight-lit:   #a86dbd;
+
+  --glow-gold:     0 0 12px rgba(201, 168, 76, 0.4), 0 0 40px rgba(139, 26, 26, 0.3);
+  --glow-soft:     0 0 8px rgba(201, 168, 76, 0.22);
+
+  --font-display:  'Cinzel Decorative', serif;
+  --font-black:    'UnifrakturMaguntia', cursive;
+  --font-en:       'EB Garamond', serif;
+  --font-ja:       'Noto Serif JP', 'EB Garamond', serif;
+
+  --ease-slow:     cubic-bezier(0.22, 0.61, 0.36, 1);
+}
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+/* hidden 属性より display 指定が強いため、伏せたはずの全画面オーバーレイ
+   （復習・語彙帳・語釈）が透明なまま操作を飲み込んでしまう。明示的に殺す。 */
+[hidden] { display: none !important; }
+
+body.ft {
+  background:
+    radial-gradient(ellipse at 50% 0%, #1a0d12 0%, var(--void) 62%),
+    var(--void);
+  color: var(--parchment);
+  font-family: var(--font-en);
+  font-size: 17px;
+  line-height: 1.75;
+  min-height: 100vh;
+  overflow-x: hidden;
+}
+
+.vignette {
+  position: fixed;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  background: radial-gradient(ellipse at center, transparent 42%, rgba(0, 0, 0, 0.72) 100%);
+}
+
+::selection { background: rgba(201, 168, 76, 0.28); color: #fff; }
+
+a { color: var(--gold); text-decoration-color: var(--gold-dim); text-underline-offset: 3px; }
+a:hover { color: #e2c469; }
+
+/* ── 冠 ──────────────────────────────────────────────────── */
+
+.ft-head {
+  position: sticky;
+  top: 0;
+  z-index: 40;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1.5rem;
+  flex-wrap: wrap;
+  padding: 0.9rem clamp(1rem, 4vw, 2.75rem);
+  background: linear-gradient(180deg, rgba(13, 6, 8, 0.97) 0%, rgba(13, 6, 8, 0.88) 100%);
+  backdrop-filter: blur(8px);
+  border-bottom: 1px solid var(--gold-dim);
+  box-shadow: 0 8px 34px rgba(0, 0, 0, 0.65);
+}
+
+/* 冠の下辺に走る細い燭光 */
+.ft-head::after {
+  content: '';
+  position: absolute;
+  left: 0; right: 0; bottom: -1px;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, rgba(201, 168, 76, 0.5), transparent);
+}
+
+.ft-head-left { display: flex; align-items: center; gap: 1rem; }
+
+.ft-back {
+  font-size: 1.4rem;
+  color: var(--gold);
+  text-decoration: none;
+  line-height: 1;
+  transition: text-shadow 0.9s var(--ease-slow), transform 0.9s var(--ease-slow);
+}
+.ft-back:hover { text-shadow: var(--glow-gold); transform: rotate(180deg); }
+
+.ft-brand h1 {
+  font-family: var(--font-display);
+  font-size: clamp(1rem, 2.4vw, 1.35rem);
+  font-weight: 700;
+  letter-spacing: 0.22em;
+  color: var(--parchment);
+  text-shadow: 0 0 18px rgba(201, 168, 76, 0.28);
+}
+.ft-brand-ja {
+  font-family: var(--font-ja);
+  font-size: 0.72rem;
+  letter-spacing: 0.32em;
+  color: var(--parchment-low);
+}
+
+.ft-head-right { display: flex; align-items: center; gap: 0.9rem; flex-wrap: wrap; }
+
+.ft-field { display: flex; align-items: center; gap: 0.45rem; }
+.ft-field-label {
+  font-family: var(--font-ja);
+  font-size: 0.7rem;
+  letter-spacing: 0.2em;
+  color: var(--parchment-low);
+}
+
+select#section-select {
+  font-family: var(--font-ja);
+  font-size: 0.82rem;
+  color: var(--parchment);
+  background: rgba(19, 10, 16, 0.9);
+  border: 1px solid var(--gold-dim);
+  border-radius: 2px;
+  padding: 0.35rem 0.6rem;
+  cursor: pointer;
+  transition: border-color 0.7s var(--ease-slow), box-shadow 0.7s var(--ease-slow);
+}
+select#section-select:hover { border-color: var(--gold); box-shadow: var(--glow-soft); }
+select#section-select option { background: var(--deep); }
+
+.ft-oracle {
+  font-family: var(--font-ja);
+  font-size: 0.72rem;
+  letter-spacing: 0.12em;
+  color: var(--parchment-low);
+  padding: 0.25rem 0.65rem;
+  border: 1px solid rgba(232, 220, 200, 0.14);
+  border-radius: 999px;
+}
+.ft-oracle[data-live='true'] {
+  color: var(--gold);
+  border-color: var(--gold-dim);
+  animation: candle 5.5s ease-in-out infinite;
+}
+.ft-oracle[data-live='false'] { color: rgba(192, 57, 43, 0.75); border-color: var(--blood-dim); }
+
+@keyframes candle {
+  0%, 100% { box-shadow: 0 0 8px rgba(201, 168, 76, 0.18); }
+  38%      { box-shadow: 0 0 16px rgba(201, 168, 76, 0.38); }
+  61%      { box-shadow: 0 0 6px  rgba(201, 168, 76, 0.12); }
+}
+
+/* ── 釦 ──────────────────────────────────────────────────── */
+
+.ft-btn {
+  font-family: var(--font-ja);
+  font-size: 0.82rem;
+  letter-spacing: 0.1em;
+  color: var(--parchment);
+  background: rgba(139, 26, 26, 0.12);
+  border: 1px solid var(--gold-dim);
+  border-radius: 2px;
+  padding: 0.4rem 0.9rem;
+  cursor: pointer;
+  transition: all 0.75s var(--ease-slow);
+}
+.ft-btn:hover {
+  border-color: var(--gold);
+  background: rgba(139, 26, 26, 0.26);
+  box-shadow: var(--glow-soft);
+}
+.ft-btn-sm { font-size: 0.75rem; padding: 0.28rem 0.7rem; }
+.ft-btn-gold { border-color: var(--gold); color: var(--gold); }
+
+.ft-badge {
+  display: inline-block;
+  min-width: 1.5em;
+  font-family: var(--font-en);
+  font-size: 0.72rem;
+  text-align: center;
+  color: var(--gold);
+}
+.ft-badge:not([data-due='0'])::after {
+  content: '•';
+  color: var(--blood-bright);
+  margin-left: 0.15em;
+}
+
+/* ── 舞台 ────────────────────────────────────────────────── */
+
+.ft-stage {
+  position: relative;
+  z-index: 2;
+  max-width: 62rem;
+  margin: 0 auto;
+  padding: clamp(1.5rem, 5vw, 3.5rem) clamp(1rem, 4vw, 2.5rem) 6rem;
+}
+
+.ft-muted { color: var(--parchment-low); font-size: 0.85rem; font-family: var(--font-ja); }
+.ft-hint {
+  display: inline-block;
+  font-family: var(--font-ja);
+  font-size: 0.74rem;
+  color: var(--parchment-low);
+  margin-left: 0.6rem;
+}
+.ft-empty {
+  font-family: var(--font-ja);
+  color: var(--parchment-low);
+  padding: 2rem 0;
+  text-align: center;
+}
+
+/* ── 書架 ────────────────────────────────────────────────── */
+
+.ft-shelf-head { margin-bottom: 2rem; }
+.ft-shelf-head h2 {
+  font-family: var(--font-display);
+  font-size: clamp(1.3rem, 3.6vw, 1.9rem);
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  color: var(--parchment);
+  margin-bottom: 0.4rem;
+}
+/* 見出し下の唐草 */
+.ft-shelf-head h2::after {
+  content: '❦';
+  display: block;
+  font-size: 0.85rem;
+  color: var(--gold-dim);
+  letter-spacing: normal;
+  margin-top: 0.35rem;
+}
+
+.ft-list { list-style: none; display: grid; gap: 1.1rem; }
+
+.ft-card {
+  position: relative;
+  padding: 1.3rem 1.5rem;
+  background: linear-gradient(160deg, rgba(19, 10, 16, 0.9), rgba(10, 5, 8, 0.75));
+  border: 1px solid rgba(201, 168, 76, 0.14);
+  border-radius: 3px;
+  cursor: pointer;
+  transition: border-color 0.9s var(--ease-slow), box-shadow 0.9s var(--ease-slow),
+              transform 0.9s var(--ease-slow);
+}
+/* 左辺に燭台のような光条 */
+.ft-card::before {
+  content: '';
+  position: absolute;
+  left: 0; top: 12%; bottom: 12%;
+  width: 2px;
+  background: linear-gradient(180deg, transparent, var(--gold-dim), transparent);
+  opacity: 0;
+  transition: opacity 0.9s var(--ease-slow);
+}
+.ft-card:hover, .ft-card:focus-visible {
+  border-color: var(--gold-dim);
+  box-shadow: 0 0 24px rgba(139, 26, 26, 0.2), inset 0 0 40px rgba(201, 168, 76, 0.03);
+  transform: translateY(-2px);
+  outline: none;
+}
+.ft-card:hover::before, .ft-card:focus-visible::before { opacity: 1; }
+.ft-card.is-read { opacity: 0.62; }
+
+.ft-card-top {
+  display: flex;
+  align-items: center;
+  gap: 0.7rem;
+  margin-bottom: 0.55rem;
+}
+.ft-card-date, .ft-read-mark {
+  font-family: var(--font-ja);
+  font-size: 0.7rem;
+  color: var(--parchment-low);
+  letter-spacing: 0.1em;
+}
+.ft-read-mark { color: var(--gold-dim); }
+
+.ft-band {
+  font-family: var(--font-ja);
+  font-size: 0.68rem;
+  letter-spacing: 0.16em;
+  padding: 0.12rem 0.6rem;
+  border: 1px solid currentColor;
+  border-radius: 999px;
+}
+.ft-band[data-band='plain']  { color: #7fa87f; }
+.ft-band[data-band='steady'] { color: var(--gold); }
+.ft-band[data-band='dense']  { color: #c98a4c; }
+.ft-band[data-band='arcane'] { color: var(--insight-lit); }
+
+.ft-kicker {
+  font-family: var(--font-display);
+  font-size: 0.7rem;
+  letter-spacing: 0.24em;
+  text-transform: uppercase;
+  color: var(--blood-bright);
+  margin-bottom: 0.35rem;
+}
+
+.ft-card-title {
+  font-family: var(--font-en);
+  font-size: 1.22rem;
+  font-weight: 600;
+  line-height: 1.4;
+  color: var(--parchment);
+  margin-bottom: 0.4rem;
+}
+.ft-standfirst {
+  font-size: 0.94rem;
+  color: var(--parchment-dim);
+  font-style: italic;
+  margin-bottom: 0.75rem;
+}
+
+.ft-card-metrics {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem 1.1rem;
+  font-family: var(--font-ja);
+  font-size: 0.7rem;
+  color: var(--parchment-low);
+  letter-spacing: 0.06em;
+}
+
+/* ── 記事 ────────────────────────────────────────────────── */
+
+.ft-article-head {
+  padding-bottom: 1.6rem;
+  margin-bottom: 2.4rem;
+  border-bottom: 1px solid var(--gold-faint);
+}
+.ft-back-btn { margin-bottom: 1.4rem; }
+
+.ft-title {
+  font-family: var(--font-en);
+  font-size: clamp(1.6rem, 4.5vw, 2.5rem);
+  font-weight: 600;
+  line-height: 1.24;
+  color: var(--parchment);
+  text-shadow: 0 0 34px rgba(201, 168, 76, 0.13);
+  margin-bottom: 0.5rem;
+}
+.ft-title-ja {
+  font-family: var(--font-ja);
+  font-size: 1.02rem;
+  line-height: 1.75;
+  color: var(--gold);
+  padding-left: 0.9rem;
+  border-left: 2px solid var(--gold-dim);
+  margin-bottom: 0.9rem;
+  animation: seep 0.9s var(--ease-slow);
+}
+.ft-standfirst-lead {
+  font-size: 1.05rem;
+  font-style: italic;
+  color: var(--parchment-dim);
+  margin-bottom: 1.1rem;
+}
+
+.ft-article-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 1.2rem;
+  font-family: var(--font-ja);
+  font-size: 0.75rem;
+  color: var(--parchment-low);
+  margin-bottom: 1.1rem;
+}
+
+.ft-toolbar { display: flex; flex-wrap: wrap; align-items: center; gap: 0.6rem; }
+
+/* ── 本文 ────────────────────────────────────────────────── */
+
+.ft-body { display: grid; gap: 1.9rem; }
+
+.ft-p {
+  display: grid;
+  grid-template-columns: 2.6rem 1fr;
+  gap: 0 0.9rem;
+  position: relative;
+}
+.ft-p-gutter {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.4rem;
+  padding-top: 0.35rem;
+}
+.ft-p-num {
+  font-family: var(--font-en);
+  font-size: 0.72rem;
+  color: rgba(232, 220, 200, 0.18);
+}
+.ft-p-btn {
+  font-family: var(--font-ja);
+  font-size: 0.68rem;
+  color: var(--parchment-low);
+  background: transparent;
+  border: 1px solid rgba(201, 168, 76, 0.18);
+  border-radius: 2px;
+  padding: 0.1rem 0.35rem;
+  cursor: pointer;
+  transition: all 0.7s var(--ease-slow);
+}
+.ft-p-btn:hover { color: var(--gold); border-color: var(--gold); box-shadow: var(--glow-soft); }
+
+/* 解読中は段落全体が蝋燭のように息をする */
+.ft-p.is-decoding .ft-p-body { animation: breathe 2.6s ease-in-out infinite; }
+@keyframes breathe {
+  0%, 100% { opacity: 1; }
+  50%      { opacity: 0.62; }
+}
+
+.ft-p-body {
+  font-size: 1.09rem;
+  line-height: 1.95;
+  color: var(--parchment);
+  letter-spacing: 0.005em;
+}
+
+.ft-s {
+  display: inline;
+  border-radius: 2px;
+  cursor: pointer;
+  transition: background 0.6s var(--ease-slow);
+  padding: 0.05em 0.1em;
+  margin: 0 -0.1em;
+  /* 折り返した各行に同じ装飾を配る。これが無いと選択中の文が
+     行ごとに切れた箱の連なりに見え、一文の範囲が読み取れない */
+  box-decoration-break: clone;
+  -webkit-box-decoration-break: clone;
+}
+.ft-s:hover { background: rgba(201, 168, 76, 0.07); }
+.ft-s.is-focus {
+  background: rgba(201, 168, 76, 0.13);
+  outline: none;
+}
+.ft-s.is-open .ft-en { color: var(--parchment-dim); }
+
+.ft-ja {
+  display: block;
+  font-family: var(--font-ja);
+  font-size: 0.95rem;
+  line-height: 1.85;
+  color: var(--gold);
+  margin: 0.35rem 0 0.7rem 0.9rem;
+  padding-left: 0.85rem;
+  border-left: 1px solid var(--gold-dim);
+  animation: seep 0.7s var(--ease-slow);
+}
+
+/* 訳は「湧く」のではなく「滲む」— 上から染みてくる */
+@keyframes seep {
+  from { opacity: 0; filter: blur(3px); transform: translateY(-4px); }
+  to   { opacity: 1; filter: blur(0);   transform: translateY(0); }
+}
+
+/* ── 註釈 ────────────────────────────────────────────────── */
+
+.ft-notes { grid-column: 2; }
+.ft-note-list {
+  list-style: none;
+  display: grid;
+  gap: 0.55rem;
+  margin-top: 0.9rem;
+  padding: 0.9rem 1rem;
+  background: rgba(92, 26, 110, 0.07);
+  border: 1px solid rgba(92, 26, 110, 0.28);
+  border-radius: 3px;
+  animation: seep 0.9s var(--ease-slow);
+}
+.ft-note {
+  display: grid;
+  grid-template-columns: 4.2rem auto;
+  gap: 0.15rem 0.7rem;
+  font-size: 0.88rem;
+}
+.ft-note-kind {
+  font-family: var(--font-ja);
+  font-size: 0.66rem;
+  letter-spacing: 0.14em;
+  color: var(--insight-lit);
+  border: 1px solid rgba(168, 109, 189, 0.35);
+  border-radius: 999px;
+  text-align: center;
+  padding: 0.08rem 0;
+  align-self: start;
+  margin-top: 0.25rem;
+}
+.ft-note-term {
+  font-family: var(--font-en);
+  font-weight: 600;
+  color: var(--parchment);
+}
+.ft-note-ja {
+  grid-column: 2;
+  font-family: var(--font-ja);
+  font-size: 0.85rem;
+  line-height: 1.8;
+  color: var(--parchment-dim);
+}
+
+.ft-article-foot {
+  margin-top: 4rem;
+  padding-top: 1.4rem;
+  border-top: 1px solid var(--gold-faint);
+  font-family: var(--font-ja);
+  font-size: 0.74rem;
+  color: var(--parchment-low);
+  line-height: 1.9;
+}
+.ft-article-foot a { word-break: break-all; }
+
+/* ── 語釈カード ──────────────────────────────────────────── */
+
+.ft-lexicon {
+  position: fixed;
+  z-index: 60;
+  width: min(23rem, calc(100vw - 2rem));
+  padding: 1rem 1.15rem;
+  background: linear-gradient(155deg, rgba(24, 13, 20, 0.985), rgba(10, 5, 8, 0.985));
+  border: 1px solid var(--gold-dim);
+  border-radius: 3px;
+  box-shadow: 0 18px 60px rgba(0, 0, 0, 0.8), 0 0 34px rgba(139, 26, 26, 0.2);
+  animation: seep 0.5s var(--ease-slow);
+}
+/* 上辺の燭光 */
+.ft-lexicon::before {
+  content: '';
+  position: absolute;
+  left: 12%; right: 12%; top: -1px;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, var(--gold), transparent);
+}
+
+.ft-lex-head {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  padding-bottom: 0.5rem;
+  border-bottom: 1px solid var(--gold-faint);
+  margin-bottom: 0.65rem;
+}
+.ft-lex-word {
+  font-family: var(--font-en);
+  font-size: 1.28rem;
+  font-weight: 600;
+  color: var(--gold);
+}
+.ft-lex-lemma { font-size: 0.85rem; color: var(--parchment-low); }
+.ft-lex-pos, .ft-lex-reg {
+  font-family: var(--font-ja);
+  font-size: 0.66rem;
+  letter-spacing: 0.12em;
+  color: var(--parchment-low);
+  border: 1px solid rgba(232, 220, 200, 0.16);
+  border-radius: 999px;
+  padding: 0.05rem 0.5rem;
+}
+.ft-lex-reg[data-reg='slang']     { color: var(--insight-lit); border-color: rgba(168, 109, 189, 0.4); }
+.ft-lex-reg[data-reg='technical'] { color: #7fa8c9; border-color: rgba(127, 168, 201, 0.4); }
+
+.ft-lex-ja {
+  font-family: var(--font-ja);
+  font-size: 1rem;
+  color: var(--parchment);
+  margin-bottom: 0.5rem;
+}
+.ft-lex-note {
+  font-family: var(--font-ja);
+  font-size: 0.85rem;
+  line-height: 1.85;
+  color: var(--parchment-dim);
+  margin-bottom: 0.5rem;
+}
+.ft-lex-ex {
+  font-size: 0.9rem;
+  font-style: italic;
+  color: var(--parchment-low);
+  padding-left: 0.7rem;
+  border-left: 1px solid var(--gold-faint);
+  margin-bottom: 0.8rem;
+}
+.ft-lex-pending, .ft-lex-error {
+  font-family: var(--font-ja);
+  font-size: 0.86rem;
+  color: var(--parchment-low);
+  padding: 0.5rem 0;
+}
+.ft-lex-pending { animation: breathe 2.2s ease-in-out infinite; }
+.ft-lex-error { color: var(--blood-bright); }
+.ft-lex-actions { display: flex; gap: 0.5rem; }
+
+/* ── 語彙帳 ──────────────────────────────────────────────── */
+
+.ft-panel {
+  position: fixed;
+  top: 0; right: 0; bottom: 0;
+  z-index: 55;
+  width: min(30rem, 100vw);
+  display: flex;
+  flex-direction: column;
+  background: linear-gradient(180deg, rgba(16, 9, 13, 0.99), rgba(8, 4, 6, 0.99));
+  border-left: 1px solid var(--gold-dim);
+  box-shadow: -20px 0 70px rgba(0, 0, 0, 0.8);
+  animation: slide-in 0.75s var(--ease-slow);
+}
+@keyframes slide-in {
+  from { transform: translateX(3rem); opacity: 0; }
+  to   { transform: translateX(0);    opacity: 1; }
+}
+
+.ft-panel-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.8rem;
+  flex-wrap: wrap;
+  padding: 1.1rem 1.3rem;
+  border-bottom: 1px solid var(--gold-faint);
+}
+.ft-panel-head h2 {
+  font-family: var(--font-display);
+  font-size: 1.05rem;
+  letter-spacing: 0.18em;
+  color: var(--parchment);
+}
+.ft-panel-actions { display: flex; gap: 0.4rem; }
+.ft-panel-body { flex: 1; overflow-y: auto; padding: 1.1rem 1.3rem 3rem; }
+
+.ft-vocab-summary {
+  font-family: var(--font-ja);
+  font-size: 0.78rem;
+  color: var(--parchment-low);
+  margin-bottom: 1rem;
+}
+.ft-vocab-list { list-style: none; display: grid; gap: 0.9rem; }
+.ft-vocab-item {
+  padding: 0.85rem 1rem;
+  background: rgba(19, 10, 16, 0.7);
+  border: 1px solid rgba(201, 168, 76, 0.12);
+  border-radius: 3px;
+}
+.ft-vocab-top { display: flex; align-items: baseline; gap: 0.5rem; margin-bottom: 0.3rem; }
+.ft-vocab-word {
+  font-family: var(--font-en);
+  font-size: 1.1rem;
+  font-weight: 600;
+  color: var(--gold);
+}
+.ft-vocab-del {
+  margin-left: auto;
+  background: transparent;
+  border: none;
+  color: var(--parchment-low);
+  cursor: pointer;
+  font-size: 0.8rem;
+  transition: color 0.6s var(--ease-slow);
+}
+.ft-vocab-del:hover { color: var(--blood-bright); }
+
+.ft-vocab-ja { font-family: var(--font-ja); font-size: 0.92rem; }
+.ft-vocab-note {
+  font-family: var(--font-ja);
+  font-size: 0.8rem;
+  color: var(--parchment-dim);
+  margin-top: 0.25rem;
+}
+.ft-vocab-src {
+  font-size: 0.85rem;
+  font-style: italic;
+  color: var(--parchment-low);
+  margin-top: 0.5rem;
+  padding-left: 0.65rem;
+  border-left: 1px solid var(--gold-faint);
+}
+.ft-vocab-link, .ft-vocab-stat {
+  display: block;
+  font-family: var(--font-ja);
+  font-size: 0.7rem;
+  margin-top: 0.4rem;
+}
+.ft-vocab-stat { color: var(--parchment-low); }
+
+/* ── 復習 ────────────────────────────────────────────────── */
+
+.ft-review {
+  position: fixed;
+  inset: 0;
+  z-index: 70;
+  display: grid;
+  place-items: center;
+  padding: 1.5rem;
+  background: rgba(5, 2, 4, 0.9);
+  backdrop-filter: blur(5px);
+}
+.ft-card-face {
+  width: min(34rem, 100%);
+  padding: 2.2rem 2rem;
+  text-align: center;
+  background: linear-gradient(160deg, rgba(24, 13, 20, 0.97), rgba(10, 5, 8, 0.97));
+  border: 1px solid var(--gold-dim);
+  border-radius: 4px;
+  box-shadow: 0 0 60px rgba(139, 26, 26, 0.22);
+  animation: seep 0.65s var(--ease-slow);
+}
+.ft-review-count {
+  font-family: var(--font-ja);
+  font-size: 0.72rem;
+  letter-spacing: 0.2em;
+  color: var(--parchment-low);
+  margin-bottom: 1.2rem;
+}
+.ft-review-word {
+  font-family: var(--font-en);
+  font-size: 2.1rem;
+  font-weight: 600;
+  color: var(--gold);
+  text-shadow: var(--glow-gold);
+  margin-bottom: 1rem;
+}
+.ft-review-sentence {
+  font-size: 0.95rem;
+  font-style: italic;
+  color: var(--parchment-dim);
+  line-height: 1.85;
+  margin-bottom: 1.4rem;
+}
+.ft-review-back { animation: seep 0.6s var(--ease-slow); margin-bottom: 1.4rem; }
+.ft-review-ja { font-family: var(--font-ja); font-size: 1.15rem; margin-bottom: 0.5rem; }
+.ft-review-note {
+  font-family: var(--font-ja);
+  font-size: 0.84rem;
+  color: var(--parchment-dim);
+  line-height: 1.85;
+  margin-bottom: 0.5rem;
+}
+.ft-review-ex { font-size: 0.9rem; font-style: italic; color: var(--parchment-low); }
+.ft-review-actions { display: flex; gap: 0.7rem; justify-content: center; }
+
+/* ── 報せ ────────────────────────────────────────────────── */
+
+.ft-toast {
+  position: fixed;
+  left: 50%;
+  bottom: 2rem;
+  transform: translateX(-50%);
+  z-index: 80;
+  font-family: var(--font-ja);
+  font-size: 0.85rem;
+  padding: 0.7rem 1.3rem;
+  background: rgba(19, 10, 16, 0.97);
+  border: 1px solid var(--gold-dim);
+  border-radius: 2px;
+  box-shadow: 0 10px 40px rgba(0, 0, 0, 0.7);
+  animation: seep 0.6s var(--ease-slow);
+}
+.ft-toast[data-tone='warn'] { border-color: var(--blood); color: #e8b0a8; }
+
+/* ── 狭い画面 ────────────────────────────────────────────── */
+
+@media (max-width: 640px) {
+  body.ft { font-size: 16px; }
+  .ft-p { grid-template-columns: 1.9rem 1fr; gap: 0 0.6rem; }
+  .ft-p-num { display: none; }
+  .ft-notes { grid-column: 1 / -1; }
+  .ft-note { grid-template-columns: 1fr; }
+  .ft-note-kind { justify-self: start; padding: 0.08rem 0.55rem; }
+  .ft-note-ja { grid-column: 1; }
+  .ft-ja { margin-left: 0; }
+  .ft-head { gap: 0.7rem; }
+  .ft-brand-ja { display: none; }
+}
+
+/* 動きを減らす設定への追随 */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
